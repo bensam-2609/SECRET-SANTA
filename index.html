@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa 🎅</title>
+<style>
+:root{--bg1:#b3112b;--bg2:#6d0a1c;--card:#fffaf0;--text:#2b1a14;--muted:#7a6558;--accent:#0f7a43;--accent2:#c8102e;--line:#eadfce;--gold:#e8b53a}
+@media (prefers-color-scheme:dark){:root{--bg1:#5c0a19;--bg2:#1d0509;--card:#2a1a1a;--text:#f6ece0;--muted:#b9a393;--accent:#2fb36d;--accent2:#ef4a63;--line:#4a3030}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#snow span{position:absolute;top:-10%;color:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+main{position:relative;max-width:440px;margin:0 auto;padding:28px 18px 40px}
+h1{margin:0;text-align:center;color:#fff;font-size:2rem}
+.sub{text-align:center;color:#ffd9de;margin:6px 0 22px}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,.35);border:2px solid var(--gold)}
+.card h2{margin:0 0 4px;font-size:1.2rem}
+.muted{color:var(--muted);font-size:.92rem;margin:0 0 16px}
+.row{display:flex;gap:8px}
+input,select{width:100%;font-size:1.05rem;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--text)}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+button{font-size:1.05rem;font-weight:700;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;color:#fff;background:var(--accent)}
+button:active{transform:scale(.97)}
+button.red{background:var(--accent2)}
+button.ghost{background:transparent;color:var(--muted);font-weight:600;padding:10px}
+button.full{width:100%;margin-top:14px}
+button:disabled{opacity:.5}
+ul{list-style:none;margin:14px 0 0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;margin-bottom:8px;background:rgba(127,127,127,.1);border-radius:12px}
+li button{background:none;color:var(--accent2);padding:2px 8px;font-size:1rem}
+.count{font-size:.85rem;color:var(--muted);margin-top:10px}
+.msg{margin-top:12px;font-size:.92rem;color:var(--accent2)}
+.reveal{text-align:center;padding:10px 0 4px}
+.gift{font-size:3.4rem;animation:pop .6s ease}
+.target{font-size:2.2rem;font-weight:800;color:var(--accent2);margin:8px 0;word-break:break-word}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.foot{text-align:center;margin-top:18px}
+.foot button{color:#ffd9de}
+.pair b{color:var(--accent2)}
+.tag{font-size:.8rem;color:var(--muted);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<main>
+  <h1>🎅 Secret Santa</h1>
+  <p class="sub">Shhh… it’s a secret</p>
+  <div id="app"></div>
+  <div class="foot" id="foot"></div>
+</main>
+<script>
+var S=null, pw="", mode="", app=document.getElementById("app"), foot=document.getElementById("foot");
+var snow=document.getElementById("snow");
+for(var i=0;i<14;i++){var s=document.createElement("span");s.textContent="❄";s.style.left=(Math.random()*100)+"%";s.style.fontSize=(10+Math.random()*16)+"px";s.style.animationDuration=(9+Math.random()*10)+"s";s.style.animationDelay=(-Math.random()*15)+"s";snow.appendChild(s);}
+
+function el(tag,props,kids){var e=document.createElement(tag);if(props){for(var k in props){if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e[k]=props[k];else e.setAttribute(k,props[k]);}}(kids||[]).forEach(function(c){e.appendChild(c);});return e;}
+async function api(p,b){
+  var r=await fetch(p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});
+  var j={};try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(j.error||"Something went wrong");
+  return j;
+}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+function setFoot(btns){foot.innerHTML="";btns.forEach(function(b){foot.appendChild(el("button",{"class":"ghost",text:b[0],onclick:b[1]}));});}
+
+async function refresh(m){
+  try{S=await api("/api/status");}catch(e){app.innerHTML="";app.appendChild(el("div",{"class":"card"},[el("p",{text:"Can’t reach the server. Please try again."})]));return;}
+  mode=m||(S.locked?"play":(S.hasAdmin&&!pw?"login":"setup"));
+  render();
+}
+function render(){
+  if(mode==="setup")return renderSetup([]);
+  if(mode==="login")return renderLogin();
+  if(mode==="admin")return renderAdmin();
+  renderPlay();
+}
+
+function renderSetup(prefill){
+  app.innerHTML="";
+  var draft=prefill.slice();
+  var input=el("input",{type:"text",placeholder:"Add a name…",maxlength:"30",autocomplete:"off"});
+  var pwi=el("input",{type:"password",placeholder:"Organizer password (min 4 characters)",autocomplete:"new-password"});
+  var msg=el("div",{"class":"msg"}), list=el("ul"), count=el("div",{"class":"count"});
+  var go=el("button",{"class":"full",text:"🎁 Generate pairs",onclick:lock});
+  function add(){var v=input.value.trim();if(!v)return;
+    if(draft.some(function(n){return n.toLowerCase()===v.toLowerCase();})){msg.textContent="That name is already added.";return;}
+    draft.push(v);input.value="";msg.textContent="";draw();input.focus();}
+  function draw(){list.innerHTML="";
+    draft.forEach(function(n,i){list.appendChild(el("li",null,[el("span",{text:n}),el("button",{text:"✕","aria-label":"Remove",onclick:function(){draft.splice(i,1);draw();}})]));});
+    count.textContent=draft.length+" participant"+(draft.length===1?"":"s")+(draft.length<3?" (need at least 3)":"");
+    go.disabled=draft.length<3;}
+  input.addEventListener("keydown",function(e){if(e.key==="Enter")add();});
+  async function lock(){
+    go.disabled=true;msg.textContent="Saving…";
+    try{
+      var p=S.hasAdmin?pw:pwi.value;
+      await api("/api/setup",{names:draft,password:p});
+      pw=p;await refresh("admin");
+    }catch(e){msg.textContent=e.message;go.disabled=false;}
+  }
+  var kids=[el("h2",{text:"Organizer setup"}),
+    el("p",{"class":"muted",text:"Add everyone taking part. Then generate the pairs and share this page’s link."}),
+    el("div",{"class":"row"},[input,el("button",{text:"Add",onclick:add})]),msg,list,count];
+  if(!S.hasAdmin)kids.push(el("div",{style:"margin-top:14px"},[pwi]));
+  kids.push(go);
+  app.appendChild(el("div",{"class":"card"},kids));
+  draw();setFoot([]);
+}
+
+function renderLogin(){
+  app.innerHTML="";
+  var p=el("input",{type:"password",placeholder:"Organizer password",autocomplete:"current-password"});
+  var msg=el("div",{"class":"msg"});
+  async function unlock(){
+    if(!p.value)return;
+    try{await api("/api/admin/pairs",{password:p.value});pw=p.value;await refresh("admin");}
+    catch(e){msg.textContent=e.message;}
+  }
+  p.addEventListener("keydown",function(e){if(e.key==="Enter")unlock();});
+  app.appendChild(el("div",{"class":"card"},[el("h2",{text:"🔐 Organizer login"}),
+    el("p",{"class":"muted",text:S.locked?"Enter your password to see pairs or reset.":"Pairs haven’t been generated yet."}),
+    p,el("button",{"class":"full",text:"Unlock",onclick:unlock}),msg]));
+  setFoot(S.locked?[["← Back",function(){refresh("play");}]]:[]);
+}
+
+async function renderAdmin(){
+  app.innerHTML="";
+  var d;
+  try{d=await api("/api/admin/pairs",{password:pw});}catch(e){pw="";return refresh("login");}
+  if(!d.locked){return renderSetup(d.names);}
+  var list=el("ul");
+  d.names.forEach(function(n){
+    var done=!!d.claimed[n];
+    var kids=[el("span",{text:n+" → "}),el("b",{text:d.pairs[n]}),el("span",{"class":"tag",text:done?"✅ seen":"⏳ waiting"})];
+    var li=el("li",{"class":"pair"},[el("div",null,[kids[0],kids[1]]),el("div",null,[kids[2]])]);
+    if(done)li.lastChild.appendChild(el("button",{text:"↺",title:"Let this person view again","aria-label":"Release "+n,onclick:async function(){await api("/api/admin/release",{password:pw,name:n});renderAdmin();}}));
+    list.appendChild(li);
+  });
+  var seen=d.names.filter(function(n){return d.claimed[n];}).length;
+  app.appendChild(el("div",{"class":"card"},[
+    el("h2",{text:"🎅 Final pairs"}),
+    el("p",{"class":"muted",text:"Giver → receiver. "+seen+" of "+d.names.length+" have seen theirs. ↺ lets someone view again if they lost it."}),
+    list,
+    el("button",{"class":"red full",text:"🔄 Reset & start fresh",onclick:async function(){
+      if(!confirm("This erases all pairs and reveal history. Continue?"))return;
+      try{var r=await api("/api/admin/reset",{password:pw});await refresh("setup");renderSetup(r.names);}catch(e){alert(e.message);}
+    }})
+  ]));
+  setFoot([["← Back",function(){refresh("play");}]]);
+}
+
+function renderPlay(){
+  app.innerHTML="";
+  var sel=el("select"), box=el("div"), msg=el("div",{"class":"msg"});
+  sel.appendChild(el("option",{value:"",text:"Select your name…"}));
+  S.names.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(n){
+    sel.appendChild(el("option",{value:n.name,text:n.name+(n.claimed?"  ✓ already revealed":"")}));
+  });
+  function show(name,target){
+    box.innerHTML="";
+    box.appendChild(el("div",{"class":"reveal"},[el("div",{"class":"gift",text:"🎁"}),
+      el("div",{"class":"muted",text:"You’re Secret Santa for"}),
+      el("div",{"class":"target",text:target}),
+      el("div",{"class":"muted",text:"Keep it to yourself! 🤫"})]));
+  }
+  var saved=null;try{saved=JSON.parse(store("ss-result")||"null");}catch(e){}
+  if(saved&&saved.gen===S.gen){
+    sel.value=saved.name;sel.disabled=true;show(saved.name,saved.target);
+    app.appendChild(el("div",{"class":"card"},[el("h2",{text:"Your result"}),el("p",{"class":"muted",text:"Saved on this phone."}),sel,box]));
+  }else{
+    var btn=el("button",{"class":"red full",text:"✨ Reveal my person",onclick:async function(){
+      msg.textContent="";if(!sel.value)return;
+      try{var r=await api("/api/reveal",{name:sel.value});
+        store("ss-result",JSON.stringify({name:sel.value,target:r.target,gen:r.gen}));
+        sel.disabled=true;btn.style.display="none";show(sel.value,r.target);
+      }catch(e){msg.textContent=e.message;refresh("play");}
+    }});
+    app.appendChild(el("div",{"class":"card"},[el("h2",{text:"Who are you?"}),
+      el("p",{"class":"muted",text:"Pick your own name to see who you’re gifting. You can only reveal once."}),sel,btn,msg,box]));
+  }
+  setFoot([["🔐 Organizer",function(){if(pw)refresh("admin");else refresh("login");}]]);
+}
+refresh();
+</script>
+</body>
+</html>
