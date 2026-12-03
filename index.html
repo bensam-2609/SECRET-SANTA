@@ -1,12 +1,16 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=4acba591-8144-49ba-8210-d06e54611428
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Secret Santa 🎅</title>
 <style>
-:root{--bg1:#b3112b;--bg2:#6d0a1c;--card:#fffaf0;--text:#2b1a14;--muted:#7a6558;--accent:#0f7a43;--accent2:#c8102e;--line:#eadfce;--gold:#e8b53a}
-@media (prefers-color-scheme:dark){:root{--bg1:#5c0a19;--bg2:#1d0509;--card:#2a1a1a;--text:#f6ece0;--muted:#b9a393;--accent:#2fb36d;--accent2:#ef4a63;--line:#4a3030}}
+:root{--bg1:#b3112b;--bg2:#6d0a1c;--card:#fffaf0;--text:#2b1a14;--muted:#7a6558;--accent:#0f7a43;--accent2:#c8102e;--line:#eadfce;--gold:#e8b53a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#5c0a19;--bg2:#1d0509;--card:#2a1a1a;--text:#f6ece0;--muted:#b9a393;--accent:#2fb36d;--accent2:#ef4a63;--line:#4a3030}}
+:root[data-theme="dark"]{--bg1:#5c0a19;--bg2:#1d0509;--card:#2a1a1a;--text:#f6ece0;--muted:#b9a393;--accent:#2fb36d;--accent2:#ef4a63;--line:#4a3030}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;overflow-x:hidden}
@@ -14,7 +18,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(
 #snow span{position:absolute;top:-10%;color:#fff;opacity:.7;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
 main{position:relative;max-width:440px;margin:0 auto;padding:28px 18px 40px}
-h1{margin:0;text-align:center;color:#fff;font-size:2rem}
+h1{margin:0;text-align:center;color:#fff;font-size:2rem;letter-spacing:.5px}
 .sub{text-align:center;color:#ffd9de;margin:6px 0 22px}
 .card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,.35);border:2px solid var(--gold)}
 .card h2{margin:0 0 4px;font-size:1.2rem}
@@ -22,15 +26,15 @@ h1{margin:0;text-align:center;color:#fff;font-size:2rem}
 .row{display:flex;gap:8px}
 input,select{width:100%;font-size:1.05rem;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--text)}
 input:focus,select:focus{outline:none;border-color:var(--accent)}
-button{font-size:1.05rem;font-weight:700;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;color:#fff;background:var(--accent)}
+button{font-size:1.05rem;font-weight:700;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;color:#fff;background:var(--accent);transition:transform .1s}
 button:active{transform:scale(.97)}
 button.red{background:var(--accent2)}
 button.ghost{background:transparent;color:var(--muted);font-weight:600;padding:10px}
 button.full{width:100%;margin-top:14px}
 button:disabled{opacity:.5}
 ul{list-style:none;margin:14px 0 0;padding:0}
-li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;margin-bottom:8px;background:rgba(127,127,127,.1);border-radius:12px}
-li button{background:none;color:var(--accent2);padding:2px 8px;font-size:1rem}
+li{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;margin-bottom:8px;background:rgba(127,127,127,.1);border-radius:12px}
+li button{background:none;color:var(--accent2);padding:2px 8px;font-size:1.2rem}
 .count{font-size:.85rem;color:var(--muted);margin-top:10px}
 .msg{margin-top:12px;font-size:.92rem;color:var(--accent2)}
 .reveal{text-align:center;padding:10px 0 4px}
@@ -39,10 +43,10 @@ li button{background:none;color:var(--accent2);padding:2px 8px;font-size:1rem}
 @keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
 .foot{text-align:center;margin-top:18px}
 .foot button{color:#ffd9de}
-.pair b{color:var(--accent2)}
-.tag{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.pair{display:flex;justify-content:space-between;gap:8px}.pair b{color:var(--accent2)}.pair span:first-child{font-weight:700}.note{font-size:.8rem;color:var(--muted);margin-top:12px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
 </style>
-</head>
+<style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
 <body>
 <div id="snow"></div>
 <main>
@@ -51,139 +55,268 @@ li button{background:none;color:var(--accent2);padding:2px 8px;font-size:1rem}
   <div id="app"></div>
   <div class="foot" id="foot"></div>
 </main>
+<script id="state" type="application/json">{"names":["Benji Samuel","Abhishek Wadke","Yash Jain","Eshwari Sawant","Saurabh Gadhve","Atharv Darp","Rahul Sakhalkar","Akshay Katore"],"seed":472193398,"locked":true,"salt":"1daa6ec84659185f","hash":"5f4edd3b17a82c763eacf237b8e965a1007eec8f720583060f360bc2bc04e2ae"}</script>
 <script>
-var S=null, pw="", mode="", app=document.getElementById("app"), foot=document.getElementById("foot");
-var snow=document.getElementById("snow");
-for(var i=0;i<14;i++){var s=document.createElement("span");s.textContent="❄";s.style.left=(Math.random()*100)+"%";s.style.fontSize=(10+Math.random()*16)+"px";s.style.animationDuration=(9+Math.random()*10)+"s";s.style.animationDelay=(-Math.random()*15)+"s";snow.appendChild(s);}
+(function(){
+var state = JSON.parse(document.getElementById("state").textContent);
+var app = document.getElementById("app");
+var foot = document.getElementById("foot");
+var snow = document.getElementById("snow");
+var draft = state.names.slice();
+var mode = state.locked ? "play" : "setup";
 
-function el(tag,props,kids){var e=document.createElement(tag);if(props){for(var k in props){if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e[k]=props[k];else e.setAttribute(k,props[k]);}}(kids||[]).forEach(function(c){e.appendChild(c);});return e;}
-async function api(p,b){
-  var r=await fetch(p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});
-  var j={};try{j=await r.json();}catch(e){}
-  if(!r.ok)throw new Error(j.error||"Something went wrong");
-  return j;
-}
-function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
-function setFoot(btns){foot.innerHTML="";btns.forEach(function(b){foot.appendChild(el("button",{"class":"ghost",text:b[0],onclick:b[1]}));});}
+for (var i=0;i<14;i++){var s=document.createElement("span");s.textContent="❄";s.style.left=(Math.random()*100)+"%";s.style.fontSize=(10+Math.random()*16)+"px";s.style.animationDuration=(9+Math.random()*10)+"s";s.style.animationDelay=(-Math.random()*15)+"s";snow.appendChild(s);}
 
-async function refresh(m){
-  try{S=await api("/api/status");}catch(e){app.innerHTML="";app.appendChild(el("div",{"class":"card"},[el("p",{text:"Can’t reach the server. Please try again."})]));return;}
-  mode=m||(S.locked?"play":(S.hasAdmin&&!pw?"login":"setup"));
-  render();
+function el(tag, props, kids){
+  var e=document.createElement(tag);
+  if(props){for(var k in props){if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e[k]=props[k];else e.setAttribute(k,props[k]);}}
+  (kids||[]).forEach(function(c){e.appendChild(c);});
+  return e;
 }
-function render(){
-  if(mode==="setup")return renderSetup([]);
-  if(mode==="login")return renderLogin();
-  if(mode==="admin")return renderAdmin();
-  renderPlay();
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function assignments(names, seed){
+  var r=rng(seed), a=names.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  var map={};
+  for(var k=0;k<a.length;k++){map[a[k]]=a[(k+1)%a.length];}
+  return map;
 }
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+async function sha(pw,salt){
+  var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pw));
+  return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
+}
+function rand(){var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return ("0"+b.toString(16)).slice(-2);}).join("");}
 
-function renderSetup(prefill){
+function renderSetup(){
   app.innerHTML="";
-  var draft=prefill.slice();
   var input=el("input",{type:"text",placeholder:"Add a name…",maxlength:"30",autocomplete:"off"});
-  var pwi=el("input",{type:"password",placeholder:"Organizer password (min 4 characters)",autocomplete:"new-password"});
-  var msg=el("div",{"class":"msg"}), list=el("ul"), count=el("div",{"class":"count"});
-  var go=el("button",{"class":"full",text:"🎁 Generate pairs",onclick:lock});
-  function add(){var v=input.value.trim();if(!v)return;
+  var pw=el("input",{type:"password",placeholder:state.hash?"New password (leave blank to keep)":"Organizer password (min 4 characters)",autocomplete:"new-password"});
+  var msg=el("div",{"class":"msg"});
+  var list=el("ul");
+  var count=el("div",{"class":"count"});
+  var go=el("button",{"class":"full",text:"🎁 Generate final page",onclick:lock});
+  function add(){
+    var v=input.value.trim();
+    if(!v)return;
     if(draft.some(function(n){return n.toLowerCase()===v.toLowerCase();})){msg.textContent="That name is already added.";return;}
-    draft.push(v);input.value="";msg.textContent="";draw();input.focus();}
-  function draw(){list.innerHTML="";
-    draft.forEach(function(n,i){list.appendChild(el("li",null,[el("span",{text:n}),el("button",{text:"✕","aria-label":"Remove",onclick:function(){draft.splice(i,1);draw();}})]));});
+    draft.push(v);input.value="";msg.textContent="";drawList();input.focus();
+  }
+  function drawList(){
+    list.innerHTML="";
+    draft.forEach(function(n,i){
+      list.appendChild(el("li",null,[el("span",{text:n}),el("button",{text:"✕","aria-label":"Remove",onclick:function(){draft.splice(i,1);drawList();}})]));
+    });
     count.textContent=draft.length+" participant"+(draft.length===1?"":"s")+(draft.length<3?" (need at least 3)":"");
-    go.disabled=draft.length<3;}
+    go.disabled=draft.length<3;
+  }
   input.addEventListener("keydown",function(e){if(e.key==="Enter")add();});
   async function lock(){
-    go.disabled=true;msg.textContent="Saving…";
+    var p=pw.value;
+    if(!state.hash&&p.length<4){msg.textContent="Set an organizer password (at least 4 characters).";return;}
+    if(p&&p.length<4){msg.textContent="Password must be at least 4 characters.";return;}
+    go.disabled=true;msg.textContent="Preparing…";
     try{
-      var p=S.hasAdmin?pw:pwi.value;
-      await api("/api/setup",{names:draft,password:p});
-      pw=p;await refresh("admin");
-    }catch(e){msg.textContent=e.message;go.disabled=false;}
+      var salt=state.salt,hash=state.hash;
+      if(p){salt=rand();hash=await sha(p,salt);}
+      var next={names:draft.slice(),seed:Math.floor(Math.random()*2147483647)+1,locked:true,salt:salt,hash:hash,resets:state.resets||{}};
+      savePage(next);
+      msg.textContent="✅ Downloaded “index.html”. Upload that file to your host (see steps), then share the link.";go.disabled=false;
+    }catch(e){msg.textContent="Couldn’t create the file. Try again.";go.disabled=false;}
   }
-  var kids=[el("h2",{text:"Organizer setup"}),
-    el("p",{"class":"muted",text:"Add everyone taking part. Then generate the pairs and share this page’s link."}),
-    el("div",{"class":"row"},[input,el("button",{text:"Add",onclick:add})]),msg,list,count];
-  if(!S.hasAdmin)kids.push(el("div",{style:"margin-top:14px"},[pwi]));
-  kids.push(go);
-  app.appendChild(el("div",{"class":"card"},kids));
-  draw();setFoot([]);
+  app.appendChild(el("div",{"class":"card"},[
+    el("h2",{text:"Organizer setup"}),
+    el("p",{"class":"muted",text:"Add everyone taking part and set your password. Then generate the final page file and upload it to a free host."}),
+    el("div",{"class":"row"},[input,el("button",{text:"Add",onclick:add})]),
+    msg,list,count,
+    el("div",{style:"margin-top:14px"},[pw]),
+    go,
+    el("div",{"class":"note",text:"Each time you generate, all pairs are re-shuffled. Upload the new file to replace the old one."})
+  ]));
+  drawList();
+  foot.innerHTML="";
+  if(state.locked)foot.appendChild(el("button",{"class":"ghost",text:"← Back",onclick:function(){mode="play";render();}}));
 }
 
 function renderLogin(){
   app.innerHTML="";
-  var p=el("input",{type:"password",placeholder:"Organizer password",autocomplete:"current-password"});
+  var pw=el("input",{type:"password",placeholder:"Organizer password",autocomplete:"current-password"});
   var msg=el("div",{"class":"msg"});
   async function unlock(){
-    if(!p.value)return;
-    try{await api("/api/admin/pairs",{password:p.value});pw=p.value;await refresh("admin");}
-    catch(e){msg.textContent=e.message;}
+    if(!pw.value)return;
+    try{
+      var h=await sha(pw.value,state.salt);
+      if(h===state.hash){mode="pairs";render();}else{msg.textContent="Wrong password.";}
+    }catch(e){msg.textContent="Couldn’t check the password in this browser.";}
   }
-  p.addEventListener("keydown",function(e){if(e.key==="Enter")unlock();});
-  app.appendChild(el("div",{"class":"card"},[el("h2",{text:"🔐 Organizer login"}),
-    el("p",{"class":"muted",text:S.locked?"Enter your password to see pairs or reset.":"Pairs haven’t been generated yet."}),
-    p,el("button",{"class":"full",text:"Unlock",onclick:unlock}),msg]));
-  setFoot(S.locked?[["← Back",function(){refresh("play");}]]:[]);
+  pw.addEventListener("keydown",function(e){if(e.key==="Enter")unlock();});
+  app.appendChild(el("div",{"class":"card"},[
+    el("h2",{text:"🔐 Organizer login"}),
+    el("p",{"class":"muted",text:"Enter your password to see the final pairs or edit the list."}),
+    pw,el("button",{"class":"full",text:"Unlock",onclick:unlock}),msg
+  ]));
+  foot.innerHTML="";
+  foot.appendChild(el("button",{"class":"ghost",text:"← Back",onclick:function(){mode="play";render();}}));
 }
 
-async function renderAdmin(){
+var lastHtml="",pendingMsg="";
+function dlAgain(){
+  var blob=new Blob([lastHtml],{type:"text/html"});
+  var u=URL.createObjectURL(blob);
+  var l=document.createElement("a");l.href=u;l.download="index.html";document.body.appendChild(l);l.click();
+  setTimeout(function(){URL.revokeObjectURL(u);l.remove();},1500);
+}
+function savePage(next){
+  var c=document.documentElement.cloneNode(true);
+  c.querySelector("#app").innerHTML="";c.querySelector("#foot").innerHTML="";c.querySelector("#snow").innerHTML="";
+  var ov=c.querySelector(".ov");if(ov)ov.remove();
+  c.querySelector("#state").textContent=JSON.stringify(next).replace(/</g,"\\u003c");
+  lastHtml="<!doctype html>\n"+c.outerHTML;
+  dlAgain();
+}
+function renderPairs(){
   app.innerHTML="";
-  var d;
-  try{d=await api("/api/admin/pairs",{password:pw});}catch(e){pw="";return refresh("login");}
-  if(!d.locked){return renderSetup(d.names);}
+  var map=assignments(state.names,state.seed);
   var list=el("ul");
-  d.names.forEach(function(n){
-    var done=!!d.claimed[n];
-    var kids=[el("span",{text:n+" → "}),el("b",{text:d.pairs[n]}),el("span",{"class":"tag",text:done?"✅ seen":"⏳ waiting"})];
-    var li=el("li",{"class":"pair"},[el("div",null,[kids[0],kids[1]]),el("div",null,[kids[2]])]);
-    if(done)li.lastChild.appendChild(el("button",{text:"↺",title:"Let this person view again","aria-label":"Release "+n,onclick:async function(){await api("/api/admin/release",{password:pw,name:n});renderAdmin();}}));
-    list.appendChild(li);
+  var note=el("div",{"class":"note",style:"color:var(--accent);font-weight:600",text:pendingMsg});
+  var actions=el("div",{"class":"row",style:"margin:8px 0 4px"});
+  if(pendingMsg){
+    actions.appendChild(el("button",{text:"⬇️ Download again",onclick:dlAgain}));
+    actions.appendChild(el("button",{"class":"ghost",text:"📋 Copy code",onclick:function(e){
+      var b=e.currentTarget;
+      try{navigator.clipboard.writeText(lastHtml).then(function(){b.textContent="Copied ✅";},function(){b.textContent="Copy failed";});}catch(x){b.textContent="Copy failed";}
+    }}));
+  }
+  state.names.forEach(function(n){
+    var rb=el("button",{text:"🔑 Reset",style:"font-size:.85rem;white-space:nowrap",onclick:function(e){
+      var b=e.currentTarget;
+      if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Tap again";setTimeout(function(){delete b.dataset.sure;b.textContent="🔑 Reset";},3000);return;}
+      state.resets=state.resets||{};state.resets[n]=(state.resets[n]||0)+1;
+      try{
+        savePage({names:state.names.slice(),seed:state.seed,locked:true,salt:state.salt,hash:state.hash,resets:state.resets});
+        pendingMsg="✅ Password reset for "+n+". A new index.html was downloaded. Upload it to your host to apply, then tell "+n+" to use DEFAULT@123 and set a new password.";
+        renderPairs();
+      }catch(err){b.textContent="Failed";}
+    }});
+    list.appendChild(el("li",{"class":"pair"},[el("div",null,[el("span",{text:n+" → "}),el("b",{text:map[n]})]),rb]));
   });
-  var seen=d.names.filter(function(n){return d.claimed[n];}).length;
   app.appendChild(el("div",{"class":"card"},[
     el("h2",{text:"🎅 Final pairs"}),
-    el("p",{"class":"muted",text:"Giver → receiver. "+seen+" of "+d.names.length+" have seen theirs. ↺ lets someone view again if they lost it."}),
-    list,
-    el("button",{"class":"red full",text:"🔄 Reset & start fresh",onclick:async function(){
-      if(!confirm("This erases all pairs and reveal history. Continue?"))return;
-      try{var r=await api("/api/admin/reset",{password:pw});await refresh("setup");renderSetup(r.names);}catch(e){alert(e.message);}
+    el("p",{"class":"muted",text:"Giver → receiver. Keep this private! 🔑 Reset gives that person the default password."}),
+    note,actions,list,
+    el("button",{"class":"full",text:"✏️ Edit names / password",onclick:function(){draft=state.names.slice();mode="setup";render();}}),
+    el("button",{"class":"red full",text:"🔄 Reset & re-shuffle pairs",onclick:async function(e){
+      var b=e.currentTarget;
+      if(!b.dataset.sure){b.dataset.sure="1";b.textContent="⚠️ Tap again to confirm reset";setTimeout(function(){delete b.dataset.sure;b.textContent="🔄 Reset & re-shuffle pairs";},4000);return;}
+      b.disabled=true;b.textContent="Resetting…";
+      var ns=Math.floor(Math.random()*2147483647)+1;
+      try{
+        savePage({names:state.names.slice(),seed:ns,locked:true,salt:state.salt,hash:state.hash,resets:state.resets||{}});
+        state.seed=ns;
+        pendingMsg="✅ New pairs created and a new index.html was downloaded. Upload it to your host to make it live. Until you upload, your friends still see the old pairs.";
+        renderPairs();
+      }catch(err){b.disabled=false;b.textContent="Couldn’t reset. Try again.";}
     }})
   ]));
-  setFoot([["← Back",function(){refresh("play");}]]);
+  foot.innerHTML="";
+  foot.appendChild(el("button",{"class":"ghost",text:"← Back",onclick:function(){mode="play";render();}}));
 }
 
 function renderPlay(){
   app.innerHTML="";
-  var sel=el("select"), box=el("div"), msg=el("div",{"class":"msg"});
+  var map=assignments(state.names,state.seed);
+  var sel=el("select");
   sel.appendChild(el("option",{value:"",text:"Select your name…"}));
-  S.names.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(n){
-    sel.appendChild(el("option",{value:n.name,text:n.name+(n.claimed?"  ✓ already revealed":"")}));
-  });
-  function show(name,target){
+  state.names.slice().sort(function(a,b){return a.localeCompare(b);}).forEach(function(n){sel.appendChild(el("option",{value:n,text:n}));});
+  var box=el("div");
+  sel.onchange=function(){box.innerHTML="";};
+  function show(name){
     box.innerHTML="";
-    box.appendChild(el("div",{"class":"reveal"},[el("div",{"class":"gift",text:"🎁"}),
+    if(!name||!map[name])return;
+    box.appendChild(el("div",{"class":"reveal"},[
+      el("div",{"class":"gift",text:"🎁"}),
       el("div",{"class":"muted",text:"You’re Secret Santa for"}),
-      el("div",{"class":"target",text:target}),
-      el("div",{"class":"muted",text:"Keep it to yourself! 🤫"})]));
+      el("div",{"class":"target",text:map[name]}),
+      el("div",{"class":"muted",text:"Keep it to yourself! 🤫"})
+    ]));
   }
-  var saved=null;try{saved=JSON.parse(store("ss-result")||"null");}catch(e){}
-  if(saved&&saved.gen===S.gen){
-    sel.value=saved.name;sel.disabled=true;show(saved.name,saved.target);
-    app.appendChild(el("div",{"class":"card"},[el("h2",{text:"Your result"}),el("p",{"class":"muted",text:"Saved on this phone."}),sel,box]));
-  }else{
-    var btn=el("button",{"class":"red full",text:"✨ Reveal my person",onclick:async function(){
-      msg.textContent="";if(!sel.value)return;
-      try{var r=await api("/api/reveal",{name:sel.value});
-        store("ss-result",JSON.stringify({name:sel.value,target:r.target,gen:r.gen}));
-        sel.disabled=true;btn.style.display="none";show(sel.value,r.target);
-      }catch(e){msg.textContent=e.message;refresh("play");}
-    }});
-    app.appendChild(el("div",{"class":"card"},[el("h2",{text:"Who are you?"}),
-      el("p",{"class":"muted",text:"Pick your own name to see who you’re gifting. You can only reveal once."}),sel,btn,msg,box]));
+  function key(n){return "ss-pw-"+n;}
+  function getRec(n){try{return JSON.parse(store(key(n))||"null");}catch(e){return null;}}
+  var DEFAULT_PW="DEFAULT@123";
+  function askPassword(name){
+    var rec=getRec(name);
+    var rn=(state.resets&&state.resets[name])||0;
+    var stage=(rec&&(rec.r||0)===rn)?"login":(rn>0?"default":"set");
+    var ov=el("div",{"class":"ov"});
+    var card=el("div",{"class":"card",style:"width:100%;max-width:380px"});
+    ov.appendChild(card);
+    function close(){ov.remove();}
+    function draw(){
+      card.innerHTML="";
+      var p1=el("input",{type:"password",autocomplete:stage==="login"?"current-password":"new-password",placeholder:stage==="login"?"Your password":(stage==="default"?"Default password":"Create a password (min 4 characters)")});
+      var p2=stage==="set"?el("input",{type:"password",placeholder:"Confirm password",autocomplete:"new-password",style:"margin-top:10px"}):null;
+      var msg=el("div",{"class":"msg"});
+      var title=stage==="login"?"🔐 Enter your password":(stage==="default"?"🔑 Password was reset":"🔑 Set your password");
+      var text=stage==="login"?"Hi "+name+"! Enter your password to see your Secret Santa.":(stage==="default"?"Hi "+name+"! The organizer reset your password. Enter the default password they gave you, then you’ll set a new one.":"Hi "+name+"! Create a password. You’ll need it every time you open your Secret Santa.");
+      async function ok(){
+        msg.textContent="";
+        try{
+          if(stage==="login"){
+            var h=await sha(p1.value,rec.salt);
+            if(h!==rec.hash){msg.textContent="Wrong password. Try again.";return;}
+            close();show(name);
+          }else if(stage==="default"){
+            if(p1.value!==DEFAULT_PW){msg.textContent="Wrong default password.";return;}
+            stage="set";draw();
+          }else{
+            if(p1.value.length<4){msg.textContent="Password must be at least 4 characters.";return;}
+            if(p1.value===DEFAULT_PW){msg.textContent="Please choose a different password from the default one.";return;}
+            if(p1.value!==p2.value){msg.textContent="Passwords don’t match.";return;}
+            var sl=rand();
+            store(key(name),JSON.stringify({salt:sl,hash:await sha(p1.value,sl),r:rn}));
+            var chk=getRec(name);
+            if(!chk||(chk.r||0)!==rn){msg.textContent="Couldn’t save the password in this browser (private mode?).";return;}
+            close();show(name);
+          }
+        }catch(e){msg.textContent="Couldn’t check the password in this browser.";}
+      }
+      p1.addEventListener("keydown",function(e){if(e.key!=="Enter")return;if(p2)p2.focus();else ok();});
+      if(p2)p2.addEventListener("keydown",function(e){if(e.key==="Enter")ok();});
+      card.appendChild(el("h2",{text:title}));
+      card.appendChild(el("p",{"class":"muted",text:text}));
+      card.appendChild(p1);
+      if(p2)card.appendChild(p2);
+      card.appendChild(msg);
+      card.appendChild(el("button",{"class":"full",text:stage==="login"?"Unlock":(stage==="default"?"Continue":"Save & reveal"),onclick:ok}));
+      card.appendChild(el("button",{"class":"ghost full",text:"Cancel",onclick:close}));
+      p1.focus();
+    }
+    ov.addEventListener("click",function(e){if(e.target===ov)close();});
+    document.body.appendChild(ov);
+    draw();
   }
-  setFoot([["🔐 Organizer",function(){if(pw)refresh("admin");else refresh("login");}]]);
+  var btn=el("button",{"class":"red full",text:"✨ Reveal my person",onclick:function(){
+    if(!sel.value)return;
+    askPassword(sel.value);
+  }});
+  app.appendChild(el("div",{"class":"card"},[
+    el("h2",{text:"Who are you?"}),
+    el("p",{"class":"muted",text:"Pick your own name, then enter your password. "+state.names.length+" people are playing."}),
+    sel,btn,box
+  ]));
+  foot.innerHTML="";
+  foot.appendChild(el("button",{"class":"ghost",text:"🔐 Organizer",onclick:function(){mode=state.hash?"login":"setup";draft=state.names.slice();render();}}));
 }
-refresh();
+
+function render(){
+  if(mode==="setup")renderSetup();
+  else if(mode==="login")renderLogin();
+  else if(mode==="pairs")renderPairs();
+  else renderPlay();
+}
+render();
+})();
 </script>
-</body>
-</html>
+
+
+</body></html>
